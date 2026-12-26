@@ -43,19 +43,21 @@ touch "${DISK_DIR}/base_installable"
 # 3. Generate Manifest
 echo "Generating filesystem manifest..."
 chroot "${CHROOT_DIR}" dpkg-query -W --showformat='${Package} ${Version}\n' > "${CASPER_DIR}/filesystem.manifest"
-cp -f "${CASPER_DIR}/filesystem.manifest" "${CASPER_DIR}/filesystem.manifest-remove"
+# Only list live-only packages for removal on installed target (never copy the full manifest!)
+grep -E '^(casper|calamares|calamares-settings-ubuntu-common)\s' "${CASPER_DIR}/filesystem.manifest" | awk '{print $1}' > "${CASPER_DIR}/filesystem.manifest-remove" || true
 
 # 4. Compile SquashFS Filesystem
 echo "Compressing RootFS with ${SQUASHFS_COMP} (This may take several minutes)..."
 rm -f "${CASPER_DIR}/filesystem.squashfs"
 
-# Exclude boot directory from inside squashfs to save space (it's already staged in casper)
+# Keep /boot inside squashfs so Calamares unpacks vmlinuz/initrd onto the installed system!
+# shellcheck disable=SC2086
 mksquashfs "${CHROOT_DIR}" "${CASPER_DIR}/filesystem.squashfs" \
     -comp "${SQUASHFS_COMP}" \
-    -noappend \
-    -e "${CHROOT_DIR}/boot"
+    ${SQUASHFS_COMP_LEVEL:-} \
+    -noappend
 
 # Calculate uncompressed size in bytes for Casper installer
-printf $(du -sx --block-size=1 "${CHROOT_DIR}" | cut -f1) > "${CASPER_DIR}/filesystem.size"
+printf '%s' "$(du -sx --block-size=1 "${CHROOT_DIR}" | cut -f1)" > "${CASPER_DIR}/filesystem.size"
 
 echo "SquashFS compiled successfully. Image size: $(du -sh "${CASPER_DIR}/filesystem.squashfs" | cut -f1)"

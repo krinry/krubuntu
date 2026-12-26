@@ -8,8 +8,11 @@ linux-generic
 casper
 laptop-detect
 os-prober
+grub-common
+grub2-common
 grub-efi-amd64-bin
 grub-pc-bin
+efibootmgr
 shim-signed
 locales
 sudo
@@ -37,6 +40,7 @@ plasma-workspace
 plasma-session-wayland
 kwin-wayland
 xwayland
+x11-xserver-utils
 kscreen
 breeze
 breeze-icon-theme
@@ -87,6 +91,11 @@ polkit-kde-agent-1
 xdg-desktop-portal
 xdg-desktop-portal-kde
 udisks2
+e2fsprogs
+btrfs-progs
+xfsprogs
+parted
+gdisk
 ntfs-3g
 exfatprogs
 dosfstools
@@ -169,3 +178,6 @@ git
 # ==============================================================================
 calamares
 calamares-settings-ubuntu-common
+squashfs-tools
+rsync
+kdialog

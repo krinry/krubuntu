@@ -31,12 +31,12 @@ rm -f "${FINAL_ISO}"
 
 if command -v grub-mkrescue >/dev/null 2>&1; then
     grub-mkrescue -o "${FINAL_ISO}" "${IMAGE_DIR}" \
-        -- -volid "${DISTRO_NAME}"
+        -- -volid "${DISTRO_NAME^^}"
 elif command -v xorriso >/dev/null 2>&1; then
     xorriso -as mkisofs \
         -iso-level 3 \
         -full-iso9660-filenames \
-        -volid "${DISTRO_NAME}" \
+        -volid "${DISTRO_NAME^^}" \
         -output "${FINAL_ISO}" \
         "${IMAGE_DIR}"
 else

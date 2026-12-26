@@ -104,10 +104,8 @@ if [ -f /usr/share/initramfs-tools/scripts/casper-bottom/15autologin ]; then
     sed -i 's/sddm_session=plasma.desktop/sddm_session=plasma/g' /usr/share/initramfs-tools/scripts/casper-bottom/15autologin
 fi
 
-# Ensure Wayland session aliases exist
+# Ensure Wayland session directory exists without duplicate symlink entries
 mkdir -p /usr/share/wayland-sessions
-ln -sf plasma.desktop /usr/share/wayland-sessions/plasma.desktop.desktop 2>/dev/null || true
-ln -sf plasma.desktop /usr/share/wayland-sessions/plasma 2>/dev/null || true
 
 # Permanently remove unwanted script that runs apt-get update in initramfs during live boot
 rm -f /usr/share/initramfs-tools/scripts/casper-bottom/41apt_build_cache_cdrom

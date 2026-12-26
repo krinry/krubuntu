@@ -14,3 +14,7 @@ cache/*.iso
 *.bak
 *~
 .DS_Store
+
+# Graphify & local agent config
+graphify-out/
+.agents/

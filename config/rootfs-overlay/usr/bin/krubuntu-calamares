@@ -1,20 +1,29 @@
 #!/bin/bash
 # Krubuntu Calamares Installer Launcher
-# Sets up Wayland / X11 display permissions for root GUI
+# Launches Calamares cleanly as root over XWayland/X11 with proper env isolation
 
 set -e
 
-# Permit local root connection to display server
+# Permit local root connection to X11/XWayland display server
 if command -v xhost >/dev/null 2>&1; then
-    xhost +local:root >/dev/null 2>&1 || true
+    xhost +si:localuser:root >/dev/null 2>&1 || xhost +local:root >/dev/null 2>&1 || true
 fi
 
 # Ensure display is set
-export DISPLAY="${DISPLAY:-:0}"
+DISPLAY="${DISPLAY:-:0}"
 
-# Provide fallback to xcb if Wayland socket permission is restricted
-if [ -n "${WAYLAND_DISPLAY:-}" ]; then
-    export QT_QPA_PLATFORM="wayland;xcb"
+# Run root Qt GUI via X11/XWayland (xcb) without leaking live user's Wayland/DBus runtime dirs
+ENV_ARGS=(
+    -u WAYLAND_DISPLAY
+    -u XDG_RUNTIME_DIR
+    -u DBUS_SESSION_BUS_ADDRESS
+    "DISPLAY=${DISPLAY}"
+    "LANG=${LANG:-C.UTF-8}"
+    "LC_ALL=${LC_ALL:-C.UTF-8}"
+    "QT_QPA_PLATFORM=xcb"
+)
+if [ -n "${XAUTHORITY:-}" ]; then
+    ENV_ARGS+=("XAUTHORITY=${XAUTHORITY}")
 fi
 
-exec sudo -E /usr/bin/calamares "$@"
+exec sudo env "${ENV_ARGS[@]}" /usr/bin/calamares "$@"
