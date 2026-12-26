@@ -34,6 +34,7 @@ echo "Using Initrd:  ${LATEST_INITRD}"
 
 cp -f "${LATEST_VMLINUZ}" "${CASPER_DIR}/vmlinuz"
 cp -f "${LATEST_INITRD}" "${CASPER_DIR}/initrd"
+chmod 644 "${CASPER_DIR}/vmlinuz" "${CASPER_DIR}/initrd"
 
 # 2. Casper Disc Identification
 echo "Writing Casper medium identifiers..."

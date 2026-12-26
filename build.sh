@@ -35,7 +35,8 @@ run_docker_build() {
         /bin/bash ./build.sh --inner 2>&1 | tee "${PROJECT_ROOT}/buildlog.txt"
 
     if [ -d "${PROJECT_ROOT}/output" ]; then
-        sudo chown -R "$(id -u):$(id -g)" "${PROJECT_ROOT}/output" 2>/dev/null || sudo chmod -R 777 "${PROJECT_ROOT}/output" 2>/dev/null || true
+        docker run --rm -v "${PROJECT_ROOT}:/workspace" "${image_tag}" \
+            chown -R "$(id -u):$(id -g)" /workspace/output 2>/dev/null || true
     fi
 }
 
