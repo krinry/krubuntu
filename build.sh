@@ -60,16 +60,33 @@ run_test_qemu() {
         disk_arg=(-drive "file=${test_disk},format=qcow2,if=virtio")
     fi
 
-    echo "Launching QEMU Virtual Machine test run (with Internet, Audio & 25GB Virtual Disk)..."
+    local display_args=()
+    if command -v remote-viewer >/dev/null 2>&1 || command -v spicy >/dev/null 2>&1; then
+        display_args=(
+            -display spice-app
+            -device virtio-serial-pci
+            -chardev spicevmc,id=vdagent,name=vdagent
+            -device virtserialport,chardev=vdagent,name=com.redhat.spice.0
+        )
+        echo "Clipboard & auto-resize enabled via SPICE (spice-vdagent)."
+    else
+        display_args=(-display gtk)
+        echo "Note: install virt-viewer/remote-viewer for SPICE clipboard copy-paste."
+    fi
+
+    echo "Launching QEMU Virtual Machine test run (Internet, Audio, 25GB Disk, USB Tablet, SSH fwd 127.0.0.1:2222->22)..."
     qemu-system-x86_64 \
         -enable-kvm \
         -m 4G \
         -smp 4 \
         -vga virtio \
+        -device qemu-xhci \
+        -device usb-tablet \
         -audiodev none,id=snd0 \
         -device intel-hda \
         -device hda-duplex,audiodev=snd0 \
-        -nic user,model=virtio-net-pci \
+        -nic user,model=virtio-net-pci,hostfwd=tcp:127.0.0.1:2222-:22 \
+        "${display_args[@]}" \
         "${disk_arg[@]}" \
         -cdrom "${iso}" \
         -boot d

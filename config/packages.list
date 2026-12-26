@@ -30,6 +30,8 @@ mesa-vulkan-drivers
 libgl1-mesa-dri
 intel-media-va-driver
 xserver-xorg-video-all
+spice-vdagent
+qemu-guest-agent
 
 # ==============================================================================
 # 3. DISPLAY SERVER, KDE PLASMA DESKTOP & DISPLAY MANAGEMENT

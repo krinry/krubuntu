@@ -31,5 +31,7 @@ slideshow:               "show.qml"
 slideshowAPI: 2
 
 style:
-   Sidebar: "widget"
-   Navigation: "widget"
+    SidebarBackground:        "#232629"
+    SidebarText:              "#eff0f1"
+    SidebarBackgroundCurrent: "#3daee9"
+    SidebarTextCurrent:       "#ffffff"
